@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice & Receipt Generator</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18212f;background:#f5f7fa}
+*{box-sizing:border-box}body{margin:0}header{background:#111827;color:#fff;padding:20px 28px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+main{max-width:100%;margin:24px auto;padding:0 18px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:8px;padding:10px 14px;background:#111827;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#fff;color:#111827;border:1px solid #d1d5db}button.green{background:#166534}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:0;box-shadow:0 2px 10px #00000008;overflow:hidden}
+.status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2ff;font-size:12px}
+.msg{margin-bottom:16px;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;display:none}.msg.show{display:block}.msg.error{border-color:#fecaca;background:#fff7f7;color:#991b1b}
+.table-wrap{overflow:auto;max-height:calc(100vh - 180px)}
+table{width:max-content;min-width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;font-size:13px;vertical-align:top;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+th{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.02em;position:sticky;top:0;background:#fafafa;z-index:2;border-bottom:1px solid #e5e7eb}
+th.sticky,td.sticky{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 #eee}
+th.sticky{z-index:3;background:#fafafa}
+td.actions{white-space:nowrap;position:sticky;right:0;background:#fff;z-index:1;box-shadow:-1px 0 0 #eee}
+th.actions{position:sticky;right:0;background:#fafafa;z-index:3;box-shadow:-1px 0 0 #eee}
+.actions button{padding:7px 9px;font-size:12px;margin:2px}
+td.wrap{white-space:normal;max-width:320px}
+.empty{color:#9ca3af}
+@media(max-width:900px){.table-wrap{max-height:none}th,td{max-width:220px}}
+</style>
+</head>
+<body>
+<header><h1>Invoice & Receipt Generator</h1><p>Connected to your Notion event database through the local secure backend.</p></header>
+<main>
+<div class="bar">
+  <div>
+    <button onclick="testConnection()">Test Notion Connection</button>
+    <button class="secondary" onclick="loadEvents()">Refresh Events</button>
+  </div>
+  <span id="count"></span>
+</div>
+<div id="msg" class="msg"></div>
+<div class="card"><div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></div>
+</main>
+<script>
+let events=[];
+let fields=[];
+const MONEY_FIELDS=new Set(["Event Price","Deposit Ammount","Final Payment Ammount","Staff 1 Fee","Staff 2 Fee","Staff 3 Fee","Staff 4 Fee","Total Staff Fees","Total Expenses","Profit Total"]);
+const DATE_FIELDS=new Set(["Event Date","Setup Time","Start Time","End Time","Deposit Paid On","Final Payment Date","Invoice Sent On","Paid On","Date Created"]);
+const BOOL_FIELDS=new Set(["Staff 1 Paid","Staff 2 Paid","Staff 3 Paid"]);
+const WRAP_FIELDS=new Set(["Client Address","Staff 1 Description","Staff 2 Description","Staff 3 Description","Venue","Place"]);
+const FALLBACK_FIELDS=["Name","Company","Status","Event Type","Event Date","Setup Time","Start Time","End Time","Venue","Place","Event Manager","Event Price","Deposit Ammount","Deposit Paid On","Deposit Type","Final Payment Ammount","Final Payment Date","Final Payment Type","Invoice #","Invoice Sent On","Paid On","Client Name","Client Email","Client Phone #","Client Address","Invoice PDF","Receipt PDF","Expense Total","Total Expenses","Total Staff Fees","Profit Total","Staff 1","Staff 1 Description","Staff 1 Fee","Staff 1 Paid","Staff 2","Staff 2 Description","Staff 2 Fee","Staff 2 Paid","Staff 3","Staff 3 Description","Staff 3 Fee","Staff 3 Paid","Staff 4","Staff 4 Fee","Date Created"];
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const money=v=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(v||0));
+function dateText(v){
+  if(!v)return"";
+  const raw=String(v);
+  const d=new Date(raw.length===10?raw+"T00:00:00":raw);
+  if(Number.isNaN(d.getTime()))return esc(raw);
+  return raw.includes("T")?d.toLocaleString("en-US"):d.toLocaleDateString("en-US");
+}
+function formatCell(field,value){
+  if(value==null||value==="")return`<span class="empty">—</span>`;
+  if(BOOL_FIELDS.has(field)||typeof value==="boolean")return value===true||value==="true"?"Yes":"No";
+  if(MONEY_FIELDS.has(field)&&value!==""&&!Number.isNaN(Number(value)))return money(value);
+  if(DATE_FIELDS.has(field))return dateText(value);
+  if(field==="Status")return`<span class="status">${esc(value)}</span>`;
+  return esc(value);
+}
+function message(text,error=false){let m=document.getElementById("msg");m.textContent=text;m.className="msg show"+(error?" error":"")}
+async function testConnection(){message("Testing Notion connection…");try{let r=await fetch("/api/notion/test");let d=await r.json();if(!r.ok)throw Error(d.error);message(`Connected. Data source: ${d.dataSourceName||d.dataSourceId}. Detected ${Object.values(d.properties).filter(Boolean).length} of ${Object.keys(d.properties).length} configured fields.`)}catch(e){message(e.message,true)}}
+async function loadEvents(){message("Loading events from Notion…");try{let r=await fetch("/api/events");let d=await r.json();if(!r.ok)throw Error(d.error);events=d.events||[];fields=(d.fields&&d.fields.length)?d.fields:FALLBACK_FIELDS;document.getElementById("count").textContent=`${events.length} event${events.length===1?"":"s"} · ${fields.length} fields`;render();message("Events refreshed from Notion.")}catch(e){message(e.message,true)}}
+function render(){
+  document.getElementById("head").innerHTML=`<tr><th class="sticky">Name</th>${fields.filter(f=>f!=="Name").map(f=>`<th>${esc(f)}</th>`).join("")}<th class="actions">Actions</th></tr>`;
+  document.getElementById("rows").innerHTML=events.map((r,i)=>{
+    const name=r.Name||r["Invoice #"]||r["Client Name"]||"Untitled";
+    const cells=fields.filter(f=>f!=="Name").map(f=>{
+      const cls=WRAP_FIELDS.has(f)?"wrap":"";
+      return`<td class="${cls}" title="${esc(r[f]??"")}">${formatCell(f,r[f])}</td>`;
+    }).join("");
+    return`<tr><td class="sticky" title="${esc(name)}"><strong>${esc(name)}</strong></td>${cells}<td class="actions"><button onclick="openPdf(${i},'invoice')">Invoice PDF</button><button class="green" onclick="openReceipt(${i})">Receipt PDF</button></td></tr>`;
+  }).join("");
+}
+function openPdf(i,kind){window.open(`/api/pdf/${kind}/${events[i].id}`,"_blank")}
+async function openReceipt(i){let choice=prompt("Receipt payment type: type 'deposit' or 'final'.","final");if(!choice)return;choice=choice.toLowerCase().trim();if(!["deposit","final"].includes(choice))return alert("Please enter deposit or final.");window.open(`/api/pdf/receipt/${events[i].id}?paymentType=${choice}`,"_blank")}
+loadEvents();
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "notion-invoice-receipt-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Invoice and receipt generator backed by a Notion database.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@notionhq/client": "^5.0.0",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "pdfkit": "^0.17.2"
+  }
+}
