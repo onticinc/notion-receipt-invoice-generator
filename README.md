@@ -1,0 +1,1 @@
+# notion-receipt-invoice-generator
