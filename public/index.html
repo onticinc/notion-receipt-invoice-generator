@@ -1,86 +1,262 @@
-<!doctype html>
-<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Invoice & Receipt Generator</title>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18212f;background:#f5f7fa}
-*{box-sizing:border-box}body{margin:0}header{background:#111827;color:#fff;padding:20px 28px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
-main{max-width:100%;margin:24px auto;padding:0 18px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
-button{border:0;border-radius:8px;padding:10px 14px;background:#111827;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#fff;color:#111827;border:1px solid #d1d5db}button.green{background:#166534}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:0;box-shadow:0 2px 10px #00000008;overflow:hidden}
-.status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2ff;font-size:12px}
-.msg{margin-bottom:16px;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;display:none}.msg.show{display:block}.msg.error{border-color:#fecaca;background:#fff7f7;color:#991b1b}
-.table-wrap{overflow:auto;max-height:calc(100vh - 180px)}
-table{width:max-content;min-width:100%;border-collapse:collapse}
-th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;font-size:13px;vertical-align:top;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
-th{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.02em;position:sticky;top:0;background:#fafafa;z-index:2;border-bottom:1px solid #e5e7eb}
-th.sticky,td.sticky{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 #eee}
-th.sticky{z-index:3;background:#fafafa}
-td.actions{white-space:nowrap;position:sticky;right:0;background:#fff;z-index:1;box-shadow:-1px 0 0 #eee}
-th.actions{position:sticky;right:0;background:#fafafa;z-index:3;box-shadow:-1px 0 0 #eee}
+:root{
+  --font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --bg:#f5f7fa;
+  --surface:#fff;
+  --surface-2:#f9fafb;
+  --text:#18212f;
+  --text-muted:#6b7280;
+  --border:#e5e7eb;
+  --border-light:#eee;
+  --accent:#ea580c;
+  --accent-hover:#c2410c;
+  --accent-soft:#fff7ed;
+  --accent-text:#fff;
+  --header-bg:#fff;
+  --header-border:#e5e7eb;
+  --nav-text:#4b5563;
+  --btn-bg:#111827;
+  --btn-text:#fff;
+  --btn-secondary-bg:#fff;
+  --btn-secondary-text:#111827;
+  --btn-secondary-border:#d1d5db;
+  --btn-green-bg:#166534;
+  --status-bg:#eef2ff;
+  --status-text:#3730a3;
+  --error-bg:#fff7f7;
+  --error-border:#fecaca;
+  --error-text:#991b1b;
+  --shadow:0 2px 10px #00000008;
+  --input-bg:#fff;
+}
+[data-theme="dark"]{
+  --bg:#141414;
+  --surface:#1f1f1f;
+  --surface-2:#262626;
+  --text:#f0f0f0;
+  --text-muted:#a3a3a3;
+  --border:#3a3a3a;
+  --border-light:#333;
+  --accent:#f97316;
+  --accent-hover:#fb923c;
+  --accent-soft:#431407;
+  --accent-text:#141414;
+  --header-bg:#1a1a1a;
+  --header-border:#333;
+  --nav-text:#a3a3a3;
+  --btn-bg:#f97316;
+  --btn-text:#141414;
+  --btn-secondary-bg:#262626;
+  --btn-secondary-text:#f0f0f0;
+  --btn-secondary-border:#444;
+  --btn-green-bg:#15803d;
+  --status-bg:#431407;
+  --status-text:#fdba74;
+  --error-bg:#450a0a;
+  --error-border:#7f1d1d;
+  --error-text:#fca5a5;
+  --shadow:0 2px 14px #00000055;
+  --input-bg:#262626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--text);background:var(--bg);transition:background .2s,color .2s}
+a{color:var(--accent)}
+a:hover{color:var(--accent-hover)}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--btn-bg);color:var(--btn-text);font-weight:700;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--accent-hover)}
+button.secondary{background:var(--btn-secondary-bg);color:var(--btn-secondary-text);border:1px solid var(--btn-secondary-border)}
+button.secondary:hover{background:var(--surface-2);border-color:var(--accent)}
+button.green{background:var(--btn-green-bg);color:#fff}
+button.green:hover{filter:brightness(1.1)}
+label{font-size:12px;font-weight:700;color:var(--text-muted);display:block}
+.field{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--input-bg);color:var(--text);font:inherit;font-size:14px}
+.field:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.topnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--header-border);background:var(--header-bg);position:sticky;top:0;z-index:10;transition:background .2s,border-color .2s}
+.brand{font-weight:800;color:var(--text);letter-spacing:.02em}
+.topnav nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.navbtn{border:0;background:transparent;color:var(--nav-text);padding:8px 12px;border-radius:8px}
+.navbtn:hover{color:var(--accent);background:var(--accent-soft)}
+.navbtn.active{background:var(--accent);color:var(--accent-text)}
+.theme-toggle{background:var(--surface-2);color:var(--text);border:1px solid var(--border);padding:8px 12px;font-size:12px;margin-left:6px}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.page{max-width:1200px;margin:auto;padding:28px 20px}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.pagehead h1{margin:0 0 5px}
+.pagehead p{margin:0;color:var(--text-muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.stat,.card,.detailcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow);transition:background .2s,border-color .2s}
+.stat .num{font-size:27px;font-weight:800;margin-top:5px;color:var(--accent)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.small{margin-top:6px!important;padding:6px 9px!important}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 8px;border-bottom:1px solid var(--border-light);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:11px;color:var(--text-muted);text-transform:uppercase}
+td.actions{white-space:nowrap}
+.actions button,.actions{margin-top:18px}
 .actions button{padding:7px 9px;font-size:12px;margin:2px}
-td.wrap{white-space:normal;max-width:320px}
-.empty{color:#9ca3af}
-@media(max-width:900px){.table-wrap{max-height:none}th,td{max-width:220px}}
-</style>
-</head>
-<body>
-<header><h1>Invoice & Receipt Generator</h1><p>Connected to your Notion event database through the local secure backend.</p></header>
-<main>
-<div class="bar">
-  <div>
-    <button onclick="testConnection()">Test Notion Connection</button>
-    <button class="secondary" onclick="loadEvents()">Refresh Events</button>
-  </div>
-  <span id="count"></span>
-</div>
-<div id="msg" class="msg"></div>
-<div class="card"><div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></div>
+.eventgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kv{display:grid;grid-template-columns:145px 1fr;gap:8px;margin:8px 0}
+.kv b{color:var(--text-muted)}
+.uprow{display:grid;grid-template-columns:1fr 130px 180px 120px;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-light)}
+.doc-row{padding:12px 0;border-bottom:1px solid var(--border-light)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row-check{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.subtabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.subtab{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);padding:8px 14px;font-size:13px}
+.subtab:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.subtab.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.inv-events{color:var(--text-muted);font-size:13px;margin:4px 0 8px}
+.back{background:transparent;border:0;padding:0 0 8px;color:var(--accent)}
+.back:hover{color:var(--accent-hover);background:transparent}
+.status{padding:4px 8px;border-radius:999px;background:var(--status-bg);color:var(--status-text);font-size:12px}
+.msg{margin-bottom:16px;padding:10px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:none}
+.msg.show{display:block}
+.msg.error{border-color:var(--error-border);background:var(--error-bg);color:var(--error-text)}
+@media(max-width:900px){
+  .topnav{flex-direction:column;align-items:flex-start}
+  .topnav nav{width:100%}
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--border);padding:12px 0}
+  td{border:0;padding:4px 0}
+  .actions{white-space:normal}
+  .uprow{grid-template-columns:1fr}
+}
+</style></head><body>
+<header class="topnav"><div class="brand">INVOICE &amp; RECEIPT GENERATOR</div><nav>
+<button class="navbtn active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+<button class="navbtn" data-page="events" onclick="showPage('events')">Events</button>
+<button class="navbtn" data-page="invoices" onclick="showPage('invoices')">Invoices</button>
+<button class="navbtn" data-page="receipts" onclick="showPage('receipts')">Receipts</button>
+<button class="navbtn" data-page="intake" onclick="showPage('intake')">New Event</button>
+<button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark mode</button>
+</nav></header><main>
+
+<section id="page-dashboard" class="page"><div class="pagehead"><div><h1>Dashboard</h1><p>Overview of events, invoices, receipts, and payments.</p></div><button onclick="showPage('intake')">+ New Event</button></div><div id="stats" class="stats"></div><div class="card"><h2>Upcoming Events</h2><div id="upcoming"></div></div></section>
+
+<section id="page-events" class="page" style="display:none"><div class="pagehead"><div><h1>Events</h1><p>Select multiple events to combine onto one invoice or receipt.</p></div><div class="toolbar"><button onclick="assignInvoice()">Assign Selected to Invoice</button><button class="secondary" onclick="assignReceipt()">Assign Selected to Receipt</button><button class="secondary" onclick="load().catch(e=>alert(e.message))">Refresh</button><button onclick="showPage('intake')">+ New Event</button></div></div><div class="card tablewrap"><table><thead><tr><th><input type="checkbox" class="row-check" onchange="toggleAllInTable(this)" aria-label="Select all events"></th><th>Event</th><th>Client</th><th>Date</th><th>Venue</th><th>Price</th><th>Invoice #</th><th>Status</th><th></th></tr></thead><tbody id="events"></tbody></table></div></section>
+
+<section id="page-invoices" class="page" style="display:none"><div class="pagehead"><div><h1>Invoices</h1><p>Create new invoices or regenerate and download existing ones.</p></div><button class="secondary" onclick="load().catch(e=>alert(e.message))">Refresh</button></div><div class="subtabs"><button class="subtab active" data-inv-tab="create" onclick="showInvoiceTab('create')">Create Invoice</button><button class="subtab" data-inv-tab="existing" onclick="showInvoiceTab('existing')">Existing Invoices</button></div><div id="invoice-tab-create"><div class="toolbar" style="margin-bottom:14px"><button onclick="assignInvoice()">Assign Selected to Invoice</button><button class="secondary" onclick="regenerateSelectedInvoice()">Regenerate Selected</button></div><div class="card tablewrap"><table><thead><tr><th><input type="checkbox" class="row-check" onchange="toggleAllInTable(this)" aria-label="Select all events"></th><th>Event</th><th>Client</th><th>Date</th><th>Price</th><th>Invoice #</th><th>Status</th><th></th></tr></thead><tbody id="invoiceList"></tbody></table></div></div><div id="invoice-tab-existing" style="display:none"><div class="card"><div id="invoiceGroups"></div></div></div></section>
+
+<section id="page-receipts" class="page" style="display:none"><div class="pagehead"><div><h1>Receipts</h1><p>Create new receipts or regenerate and download existing ones.</p></div><button class="secondary" onclick="load().catch(e=>alert(e.message))">Refresh</button></div><div class="subtabs"><button class="subtab active" data-rec-tab="create" onclick="showReceiptTab('create')">Create Receipt</button><button class="subtab" data-rec-tab="existing" onclick="showReceiptTab('existing')">Existing Receipts</button></div><div id="receipt-tab-create"><div class="toolbar" style="margin-bottom:14px"><button onclick="assignReceipt()">Assign Selected to Receipt</button><button class="secondary" onclick="regenerateSelectedReceipt()">Regenerate Selected</button></div><div class="card tablewrap"><table><thead><tr><th><input type="checkbox" class="row-check" onchange="toggleAllInTable(this)" aria-label="Select all events"></th><th>Event</th><th>Client</th><th>Date</th><th>Price</th><th>Invoice #</th><th>Status</th><th></th></tr></thead><tbody id="receiptList"></tbody></table></div></div><div id="receipt-tab-existing" style="display:none"><div class="card"><div id="receiptGroups"></div></div></div></section>
+
+<section id="page-intake" class="page" style="display:none"><div class="pagehead"><div><h1>New Event Intake</h1><p>Create a new event in Notion.</p></div></div><div class="card"><div class="formgrid">
+<label>Event Name<input id="fName" class="field"></label><label>Client Name<input id="fClientName" class="field"></label><label>Company<input id="fCompany" class="field"></label><label>Client Email<input id="fEmail" class="field" type="email"></label><label>Client Phone #<input id="fPhone" class="field"></label><label>Client Address<input id="fAddress" class="field"></label><label>Event Date<input id="fEventDate" class="field" type="date"></label><label>Setup Time<input id="fSetupTime" class="field" type="time"></label><label>Start Time<input id="fStartTime" class="field" type="time"></label><label>End Time<input id="fEndTime" class="field" type="time"></label><label>Event Type<input id="fEventType" class="field"></label><label>Venue<select id="fVenue" class="field"><option>Loading venues…</option></select><button type="button" class="secondary small" onclick="addVenue()">+ Add New Venue</button></label><label>Event Price<input id="fPrice" class="field" type="number" oninput="calcDeposit()"></label><label>Deposit Type<select id="fDepositType" class="field" onchange="calcDeposit()"><option>50% Deposit</option><option>25% Deposit</option><option>Custom Amount</option><option>No Deposit</option></select></label><label>Deposit Amount<input id="fDeposit" class="field" type="number"></label><label>Final Payment Amount<input id="fFinal" class="field" type="number" readonly></label><label>Deposit Paid On<input id="fDepositDate" class="field" type="date"></label><label>Deposit Payment Method<select id="fDepositMethod" class="field"><option value="">Not paid yet</option><option>Venmo</option><option>PayPal</option><option>Check</option><option>Cash</option><option>Credit Card</option><option>Bank Transfer / ACH</option><option>Other</option></select></label><label>Final Payment Date<input id="fFinalDate" class="field" type="date"></label><label>Final Payment Method<select id="fFinalMethod" class="field"><option value="">Not paid yet</option><option>Venmo</option><option>PayPal</option><option>Check</option><option>Cash</option><option>Credit Card</option><option>Bank Transfer / ACH</option><option>Other</option></select></label><label>Status<select id="fStatus" class="field"><option>Draft</option><option>Booked</option><option>Deposit Paid</option><option>Paid</option><option>Cancelled</option></select></label></div><div class="actions"><button onclick="createEvent()">Save Event to Notion</button></div></div></section>
+
+<section id="page-event" class="page" style="display:none"><button class="back" onclick="showPage('events')">← Back to Events</button><div class="pagehead"><div><h1 id="eventTitle">Event</h1><p id="eventSubtitle"></p></div></div><div id="eventDetail" class="eventgrid"></div></section>
 </main>
 <script>
-let events=[];
-let fields=[];
-const MONEY_FIELDS=new Set(["Event Price","Deposit Ammount","Final Payment Ammount","Staff 1 Fee","Staff 2 Fee","Staff 3 Fee","Staff 4 Fee","Total Staff Fees","Total Expenses","Profit Total"]);
-const DATE_FIELDS=new Set(["Event Date","Setup Time","Start Time","End Time","Deposit Paid On","Final Payment Date","Invoice Sent On","Paid On","Date Created"]);
-const BOOL_FIELDS=new Set(["Staff 1 Paid","Staff 2 Paid","Staff 3 Paid"]);
-const WRAP_FIELDS=new Set(["Client Address","Staff 1 Description","Staff 2 Description","Staff 3 Description","Venue","Place"]);
-const FALLBACK_FIELDS=["Name","Company","Status","Event Type","Event Date","Setup Time","Start Time","End Time","Venue","Place","Event Manager","Event Price","Deposit Ammount","Deposit Paid On","Deposit Type","Final Payment Ammount","Final Payment Date","Final Payment Type","Invoice #","Invoice Sent On","Paid On","Client Name","Client Email","Client Phone #","Client Address","Invoice PDF","Receipt PDF","Expense Total","Total Expenses","Total Staff Fees","Profit Total","Staff 1","Staff 1 Description","Staff 1 Fee","Staff 1 Paid","Staff 2","Staff 2 Description","Staff 2 Fee","Staff 2 Paid","Staff 3","Staff 3 Description","Staff 3 Fee","Staff 3 Paid","Staff 4","Staff 4 Fee","Date Created"];
-
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
-const money=v=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(v||0));
-function dateText(v){
-  if(!v)return"";
-  const raw=String(v);
-  const d=new Date(raw.length===10?raw+"T00:00:00":raw);
-  if(Number.isNaN(d.getTime()))return esc(raw);
-  return raw.includes("T")?d.toLocaleString("en-US"):d.toLocaleDateString("en-US");
+let ev=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString(undefined,{style:"currency",currency:"USD"});
+const dateText=v=>{if(!v)return"";const d=new Date(String(v).length===10?v+"T00:00:00":v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})};
+function showPage(n){document.querySelectorAll(".page").forEach(x=>x.style.display="none");document.getElementById("page-"+n).style.display="";document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.page===n));if(n==="dashboard")dash();if(n==="events")renderEvents();if(n==="invoices"){renderInvoiceGroups();renderDocs("invoiceList",false);showInvoiceTab(document.querySelector(".subtab.active[data-inv-tab]")?.dataset.invTab||"create")}if(n==="receipts"){renderReceiptGroups();renderDocs("receiptList",true);showReceiptTab(document.querySelector(".subtab.active[data-rec-tab]")?.dataset.recTab||"create")}if(n==="intake")loadVenues()}
+async function load(){const r=await fetch("/api/events"),d=await r.json();if(!r.ok)throw Error(d.error);ev=d.events||[];dash();renderEvents();renderInvoiceGroups();renderReceiptGroups();renderDocs("invoiceList",false);renderDocs("receiptList",true)}
+function showInvoiceTab(tab){document.getElementById("invoice-tab-create").style.display=tab==="create"?"":"none";document.getElementById("invoice-tab-existing").style.display=tab==="existing"?"":"none";document.querySelectorAll("[data-inv-tab]").forEach(x=>x.classList.toggle("active",x.dataset.invTab===tab))}
+function showReceiptTab(tab){document.getElementById("receipt-tab-create").style.display=tab==="create"?"":"none";document.getElementById("receipt-tab-existing").style.display=tab==="existing"?"":"none";document.querySelectorAll("[data-rec-tab]").forEach(x=>x.classList.toggle("active",x.dataset.recTab===tab))}
+function dash(){const u=ev.filter(e=>e["Event Date"]&&new Date(e["Event Date"])>=new Date(new Date().toDateString())&&String(e.Status).toLowerCase()!=="cancelled").sort((a,b)=>new Date(a["Event Date"])-new Date(b["Event Date"]));const total=ev.reduce((n,e)=>n+Number(e["Event Price"]||0),0),paid=ev.reduce((n,e)=>n+Number(e["Deposit Ammount"]||0)+Number(e["Final Payment Ammount"]||0),0);document.getElementById("stats").innerHTML=[["Total Events",ev.length],["Upcoming Events",u.length],["Booked Value",money(total)],["Payments Recorded",money(paid)]].map(x=>`<div class="stat">${x[0]}<div class="num">${x[1]}</div></div>`).join("");document.getElementById("upcoming").innerHTML=u.slice(0,10).map(e=>`<div class="uprow"><a href="#" onclick="openEvent('${e.id}');return false"><b>${esc(e.Name||"Untitled")}</b></a><span>${esc(dateText(e["Event Date"]))}</span><span>${esc(e.Venue)}</span><span>${money(e["Event Price"])}</span></div>`).join("")||"<p>No upcoming events.</p>"}
+function activePage(){return[...document.querySelectorAll(".page")].find(p=>p.style.display!=="none")}
+function toggleAllInTable(allCheckbox){allCheckbox.closest("table")?.querySelectorAll(".eventSelect").forEach(x=>x.checked=allCheckbox.checked)}
+function emptyRow(cols){return`<tr><td colspan="${cols}">No records yet.</td></tr>`}
+function renderEvents(){document.getElementById("events").innerHTML=ev.map(e=>`<tr><td><input type="checkbox" class="row-check eventSelect" data-id="${e.id}" aria-label="Select ${esc(e.Name||"event")}"></td><td><a href="#" onclick="openEvent('${e.id}');return false">${esc(e.Name||"Untitled")}</a></td><td>${esc(e["Client Name"])}</td><td>${esc(dateText(e["Event Date"]))}</td><td>${esc(e.Venue)}</td><td>${money(e["Event Price"])}</td><td>${esc(e["Invoice #"]||"—")}</td><td>${esc(e.Status)}</td><td class="actions"><button class="secondary small" onclick="openPdf('${e.id}','invoice')">Invoice</button> <button class="secondary small" onclick="openEvent('${e.id}')">View</button></td></tr>`).join("")||emptyRow(9)}
+function selectedEventIds(){return[...(activePage()||document).querySelectorAll(".eventSelect:checked")].map(x=>x.dataset.id)}
+function openPdf(id,kind,paymentType){const q=paymentType?`?paymentType=${paymentType}`:"";window.open(`/api/pdf/${kind}/${encodeURIComponent(id)}${q}`,"_blank")}
+function regenerateSelectedInvoice(){
+  const pageIds=selectedEventIds();
+  if(!pageIds.length)return alert("Select at least one event first.");
+  const first=ev.find(e=>e.id===pageIds[0]);
+  if(!first?.["Invoice #"])return alert("Selected events do not have an invoice number yet. Use Assign Selected to Invoice first.");
+  openPdf(pageIds[0],"invoice");
 }
-function formatCell(field,value){
-  if(value==null||value==="")return`<span class="empty">—</span>`;
-  if(BOOL_FIELDS.has(field)||typeof value==="boolean")return value===true||value==="true"?"Yes":"No";
-  if(MONEY_FIELDS.has(field)&&value!==""&&!Number.isNaN(Number(value)))return money(value);
-  if(DATE_FIELDS.has(field))return dateText(value);
-  if(field==="Status")return`<span class="status">${esc(value)}</span>`;
-  return esc(value);
+function regenerateSelectedReceipt(){
+  const pageIds=selectedEventIds();
+  if(!pageIds.length)return alert("Select at least one event first.");
+  const first=ev.find(e=>e.id===pageIds[0]);
+  if(!first?.["Invoice #"]&&!first?.["Receipt #"]&&!first?.["Paid On"]&&!(Number(first?.["Final Payment Ammount"]||0)>0)){
+    return alert("Selected events do not look ready for a receipt yet.");
+  }
+  openPdf(pageIds[0],"receipt");
 }
-function message(text,error=false){let m=document.getElementById("msg");m.textContent=text;m.className="msg show"+(error?" error":"")}
-async function testConnection(){message("Testing Notion connection…");try{let r=await fetch("/api/notion/test");let d=await r.json();if(!r.ok)throw Error(d.error);message(`Connected. Data source: ${d.dataSourceName||d.dataSourceId}. Detected ${Object.values(d.properties).filter(Boolean).length} of ${Object.keys(d.properties).length} configured fields.`)}catch(e){message(e.message,true)}}
-async function loadEvents(){message("Loading events from Notion…");try{let r=await fetch("/api/events");let d=await r.json();if(!r.ok)throw Error(d.error);events=d.events||[];fields=(d.fields&&d.fields.length)?d.fields:FALLBACK_FIELDS;document.getElementById("count").textContent=`${events.length} event${events.length===1?"":"s"} · ${fields.length} fields`;render();message("Events refreshed from Notion.")}catch(e){message(e.message,true)}}
-function render(){
-  document.getElementById("head").innerHTML=`<tr><th class="sticky">Name</th>${fields.filter(f=>f!=="Name").map(f=>`<th>${esc(f)}</th>`).join("")}<th class="actions">Actions</th></tr>`;
-  document.getElementById("rows").innerHTML=events.map((r,i)=>{
-    const name=r.Name||r["Invoice #"]||r["Client Name"]||"Untitled";
-    const cells=fields.filter(f=>f!=="Name").map(f=>{
-      const cls=WRAP_FIELDS.has(f)?"wrap":"";
-      return`<td class="${cls}" title="${esc(r[f]??"")}">${formatCell(f,r[f])}</td>`;
-    }).join("");
-    return`<tr><td class="sticky" title="${esc(name)}"><strong>${esc(name)}</strong></td>${cells}<td class="actions"><button onclick="openPdf(${i},'invoice')">Invoice PDF</button><button class="green" onclick="openReceipt(${i})">Receipt PDF</button></td></tr>`;
-  }).join("");
+function receiptGroupKey(e){return e["Receipt #"]||e["Invoice #"]||e.id}
+function renderReceiptGroups(){
+  const el=document.getElementById("receiptGroups");
+  if(!el)return;
+  const paid=ev.filter(e=>e["Paid On"]||Number(e["Final Payment Ammount"]||0)>0||e["Receipt #"]||e["Invoice #"]);
+  const groups=new Map();
+  for(const e of paid){
+    const key=receiptGroupKey(e);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(e);
+  }
+  el.innerHTML=[...groups.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).map(([key,items])=>{
+    items.sort((a,b)=>new Date(a["Event Date"]||0)-new Date(b["Event Date"]||0));
+    const id=items[0].id;
+    const total=items.reduce((s,e)=>s+Number(e["Event Price"]||0),0);
+    const label=items[0]["Receipt #"]||items[0]["Invoice #"]||"Receipt";
+    const names=items.map(e=>esc(e.Name||"Untitled")).join(", ");
+    return `<div class="doc-row"><div><b>${esc(label)}</b> — ${items.length} event${items.length===1?"":"s"} — ${money(total)}</div><div class="inv-events">${names}</div><button class="secondary small" onclick="openPdf('${id}','receipt')">Regenerate &amp; Download</button></div>`;
+  }).join("")||"<p>No receipts created yet. Use the Create Receipt tab to assign events to a receipt.</p>";
 }
-function openPdf(i,kind){window.open(`/api/pdf/${kind}/${events[i].id}`,"_blank")}
-async function openReceipt(i){let choice=prompt("Receipt payment type: type 'deposit' or 'final'.","final");if(!choice)return;choice=choice.toLowerCase().trim();if(!["deposit","final"].includes(choice))return alert("Please enter deposit or final.");window.open(`/api/pdf/receipt/${events[i].id}?paymentType=${choice}`,"_blank")}
-loadEvents();
-</script>
-</body></html>
+function renderInvoiceGroups(){
+  const el=document.getElementById("invoiceGroups");
+  if(!el)return;
+  const groups=new Map();
+  for(const e of ev){
+    if(!e["Invoice #"])continue;
+    if(!groups.has(e["Invoice #"]))groups.set(e["Invoice #"],[]);
+    groups.get(e["Invoice #"]).push(e);
+  }
+  el.innerHTML=[...groups.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).map(([inv,items])=>{
+    items.sort((a,b)=>new Date(a["Event Date"]||0)-new Date(b["Event Date"]||0));
+    const id=items[0].id;
+    const total=items.reduce((s,e)=>s+Number(e["Event Price"]||0),0);
+    const names=items.map(e=>esc(e.Name||"Untitled")).join(", ");
+    return `<div class="doc-row"><div><b>${esc(inv)}</b> — ${items.length} event${items.length===1?"":"s"} — ${money(total)}</div><div class="inv-events">${names}</div><button class="secondary small" onclick="openPdf('${id}','invoice')">Regenerate &amp; Download</button></div>`;
+  }).join("")||"<p>No invoices created yet. Use the Create Invoice tab to assign an invoice number.</p>";
+}
+async function assignInvoice(){
+  const pageIds=selectedEventIds();
+  if(!pageIds.length)return alert("Select one or more events first.");
+  const first=ev.find(e=>e.id===pageIds[0]);
+  const suggested=first?.["Invoice #"]||"INV-"+String(Date.now()).slice(-6);
+  const invoiceNumber=prompt("Invoice number for the selected events:",suggested);
+  if(!invoiceNumber)return;
+  try{
+    const r=await fetch("/api/assign-invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pageIds,invoiceNumber})});
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error);
+    await load();
+    openPdf(pageIds[0],"invoice");
+  }catch(e){alert(e.message)}
+}
+async function assignReceipt(){
+  const pageIds=selectedEventIds();
+  if(!pageIds.length)return alert("Select one or more events first.");
+  const receiptNumber=prompt("Receipt number for the selected events:","REC-"+String(Date.now()).slice(-6));
+  if(!receiptNumber)return;
+  try{
+    const r=await fetch("/api/assign-receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pageIds,receiptNumber})});
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error);
+    await load();
+    if(!d.receiptPropertyExists&&d.message)alert(d.message);
+    openPdf(pageIds[0],"receipt");
+  }catch(e){alert(e.message)}
+}
+function renderDocs(id,receipt){const list=receipt?ev.filter(e=>e["Paid On"]||Number(e["Final Payment Ammount"]||0)>0):ev;document.getElementById(id).innerHTML=list.map(e=>{const kind=receipt?"receipt":"invoice";const btn=receipt?(e["Invoice #"]||e["Paid On"]?"Regenerate Receipt":"Receipt"):e["Invoice #"]?"Regenerate Invoice":"Generate Invoice";return`<tr><td><input type="checkbox" class="row-check eventSelect" data-id="${e.id}" aria-label="Select ${esc(e.Name||"event")}"></td><td><a href="#" onclick="openEvent('${e.id}');return false">${esc(e.Name||"Untitled")}</a></td><td>${esc(e["Client Name"])}</td><td>${esc(dateText(e["Event Date"]))}</td><td>${money(e["Event Price"])}</td><td>${esc(e["Invoice #"]||"—")}</td><td>${esc(e.Status)}</td><td class="actions"><button class="secondary small" onclick="openPdf('${e.id}','${kind}')">${btn}</button> <button class="secondary small" onclick="openEvent('${e.id}')">View</button></td></tr>`}).join("")||emptyRow(8)}
+function initTheme(){setTheme(localStorage.getItem("theme")||"light")}
+function setTheme(theme){document.documentElement.setAttribute("data-theme",theme);localStorage.setItem("theme",theme);const btn=document.getElementById("themeToggle");if(btn){btn.textContent=theme==="dark"?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",theme==="dark")}}
+function toggleTheme(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark")}
+async function openEvent(id){const r=await fetch("/api/event/"+encodeURIComponent(id)),d=await r.json();if(!r.ok)return alert(d.error);const e=d.event;showPage("event");document.getElementById("eventTitle").textContent=e.Name||"Event";document.getElementById("eventSubtitle").textContent=[e["Client Name"],dateText(e["Event Date"])].filter(Boolean).join(" • ");const row=(a,b)=>`<div class="kv"><b>${a}</b><span>${esc(b||"—")}</span></div>`;document.getElementById("eventDetail").innerHTML=`<div class="detailcard"><h3>Client</h3>${row("Name",e["Client Name"])}${row("Company",e.Company)}${row("Email",e["Client Email"])}${row("Phone",e["Client Phone #"])}${row("Address",e["Client Address"])}</div><div class="detailcard"><h3>Event</h3>${row("Date",dateText(e["Event Date"]))}${row("Setup",dateText(e["Setup Time"]))}${row("Start",dateText(e["Start Time"]))}${row("End",dateText(e["End Time"]))}${row("Type",e["Event Type"])}${row("Venue",e.Venue)}</div><div class="detailcard"><h3>Payments</h3>${row("Price",money(e["Event Price"]))}${row("Deposit Type",e["Deposit Type"])}${row("Deposit",money(e["Deposit Ammount"]))}${row("Deposit Date",dateText(e["Deposit Paid On"]))}${row("Deposit Method",e["Deposit Payment Method"])}${row("Final Payment",money(e["Final Payment Ammount"]))}${row("Final Date",dateText(e["Final Payment Date"]))}${row("Final Method",e["Final Payment Method"])}</div><div class="detailcard"><h3>Invoice / Receipt</h3>${row("Invoice #",e["Invoice #"])}${row("Invoice Sent",dateText(e["Invoice Sent On"]))}${row("Paid On",dateText(e["Paid On"]))}${row("Status",e.Status)}<p><button onclick="openPdf('${e.id}','invoice')">${e["Invoice #"]?"Regenerate Invoice":"Generate Invoice"}</button> <button class="secondary" onclick="openPdf('${e.id}','receipt')">${e["Paid On"]||Number(e["Final Payment Ammount"]||0)>0?"Regenerate Receipt":"Generate Receipt"}</button></p>${d.url?`<a href="${esc(d.url)}" target="_blank">Open in Notion</a>`:""}</div>`}
+async function loadVenues(){const s=document.getElementById("fVenue");if(!s)return;try{const r=await fetch("/api/venues"),d=await r.json();s.innerHTML='<option value="">Select venue…</option>'+d.venues.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}catch(e){s.innerHTML='<option>Venue database unavailable</option>'}}
+async function addVenue(){const name=prompt("New venue name:");if(!name?.trim())return;const r=await fetch("/api/venues",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim()})}),d=await r.json();if(!r.ok)return alert(d.error);await loadVenues();document.getElementById("fVenue").value=d.venue.id}
+function calcDeposit(){const p=Number(document.getElementById("fPrice").value||0),t=document.getElementById("fDepositType").value,d=document.getElementById("fDeposit");if(t==="50% Deposit"){d.value=(p*.5).toFixed(2);d.readOnly=true}else if(t==="25% Deposit"){d.value=(p*.25).toFixed(2);d.readOnly=true}else if(t==="No Deposit"){d.value="0.00";d.readOnly=true}else d.readOnly=false;document.getElementById("fFinal").value=Math.max(0,p-Number(d.value||0)).toFixed(2)}
+async function createEvent(){const g=id=>document.getElementById(id).value,p={"Name":g("fName"),"Client Name":g("fClientName"),"Company":g("fCompany"),"Client Email":g("fEmail"),"Client Phone #":g("fPhone"),"Client Address":g("fAddress"),"Event Date":g("fEventDate"),"Setup Time":g("fSetupTime"),"Start Time":g("fStartTime"),"End Time":g("fEndTime"),"Event Type":g("fEventType"),"Event Price":Number(g("fPrice")||0),"Deposit Type":g("fDepositType"),"Deposit Ammount":Number(g("fDeposit")||0),"Final Payment Ammount":Number(g("fFinal")||0),"Deposit Paid On":g("fDepositDate"),"Final Payment Date":g("fFinalDate"),"Deposit Payment Method":g("fDepositMethod"),"Final Payment Method":g("fFinalMethod"),"Status":g("fStatus")};const r=await fetch("/api/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({properties:p,venueId:g("fVenue")})}),d=await r.json();if(!r.ok)return alert(d.error);await load();showPage("events");alert("Event created successfully.")}
+document.addEventListener("DOMContentLoaded",()=>{initTheme();load().catch(e=>alert(e.message))});
+</script></body></html>

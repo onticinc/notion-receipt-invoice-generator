@@ -84,3 +84,31 @@ Before publishing:
 ## Current scope
 
 This is the integration-ready v1. It focuses on getting the actual Notion data flowing through the existing invoice/receipt design. Business branding, payment terms, logo, email sending, and production hosting can be added after the live Notion data is confirmed.
+
+
+## Multiple events on one invoice
+
+Select multiple event rows and click **Assign Selected to Invoice**. Enter one invoice number. The app writes that invoice number to each selected Notion record. When an Invoice PDF is generated, the app automatically groups all events with the same invoice number into one invoice and sums their event prices, deposits, final payments, and balance. Each event is shown as a separate line item.
+
+
+## Multiple events on one receipt
+
+Receipts support the same grouping concept as invoices. Select multiple events and use **Assign Selected to Receipt**.
+
+If the Notion database has a `Receipt #` property, the app assigns that receipt number to each selected record and groups receipts by `Receipt #`.
+
+The original field list does not include `Receipt #`, so the app gracefully falls back to the existing `Invoice #`. This means all events assigned to one invoice can also be printed as one combined receipt.
+
+Combined receipts sum the deposit and final-payment amounts across all grouped event records and show the total payment received plus the remaining balance.
+
+
+## Event intake, deposits, and payment methods
+
+The intake form supports a default 50% deposit, 25% deposit, custom amount, or no deposit. It also records separate Deposit Payment Method and Final Payment Method values (Venmo, PayPal, Check, Cash, Credit Card, Bank Transfer / ACH, or Other).
+
+Venue is handled as a relation to a separate Notion Venue database. Set `NOTION_VENUE_DATABASE_ID` in `.env` to enable venue search and the **Add New Venue** action. The form creates the venue in that database and automatically selects it for the new event.
+
+
+## v6 — Dashboard + Events + Invoices + Receipts + Intake
+
+Restores dedicated Invoice and Receipt sections while retaining the Dashboard, Events list, Event Detail page, separate New Event intake form, venue creation, deposit types, and payment methods. Event detail pages include invoice/receipt generation actions.
