@@ -558,4 +558,26 @@ app.post("/api/generate/:kind/:pageId", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`Invoice app running at http://localhost:${PORT}`));
+function startServer(preferredPort = PORT, maxAttempts = 20) {
+  let port = preferredPort;
+  const tryListen = () => {
+    const server = app.listen(port, () => {
+      if (port !== preferredPort) {
+        console.log(`Port ${preferredPort} is in use. Using port ${port} instead.`);
+      }
+      console.log(`Invoice app running at http://localhost:${port}`);
+    });
+    server.on("error", (err) => {
+      if (err.code === "EADDRINUSE" && port < preferredPort + maxAttempts - 1) {
+        port += 1;
+        tryListen();
+        return;
+      }
+      console.error(err);
+      process.exit(1);
+    });
+  };
+  tryListen();
+}
+
+startServer();
